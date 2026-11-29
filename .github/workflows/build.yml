@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+  repository_dispatch:
+    types: [website-updated]
 
 jobs:
   publish-tauri:
@@ -13,18 +15,38 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: 'macos-latest' # Apple Silicon Macs (M1/M2/M3/M4)
+          - platform: 'macos-latest' # Apple Silicon Macs
             args: '--target aarch64-apple-darwin'
-          - platform: 'macos-latest' # Older Intel Macs
+          - platform: 'macos-latest' # Intel Macs
             args: '--target x86_64-apple-darwin'
-          - platform: 'ubuntu-22.04' # Linux (.AppImage, .deb, .rpm)
+          - platform: 'ubuntu-22.04' # Linux
             args: ''
-          - platform: 'windows-latest' # Windows (.exe, .msi)
+          - platform: 'windows-latest' # Windows
             args: ''
 
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Checkout main website source code
+        uses: actions/checkout@v4
+        with:
+          repository: capycoins/capycoins.github.io
+          path: website-source
+
+      - name: Sync HTML files and version number
+        shell: bash
+        run: |
+          rm -rf src/*
+          cp -r website-source/* src/
+          rm -rf src/.git src/.github src/version.txt src/CNAME
+          NEW_VERSION=$(tr -d '[:space:]' < website-source/version.txt)
+          node -e "
+            const fs = require('fs');
+            const conf = JSON.parse(fs.readFileSync('src-tauri/tauri.conf.json', 'utf8'));
+            conf.version = '$NEW_VERSION';
+            fs.writeFileSync('src-tauri/tauri.conf.json', JSON.stringify(conf, null, 2));
+          "
 
       - name: Install Linux dependencies
         if: matrix.platform == 'ubuntu-22.04'
@@ -53,6 +75,6 @@ jobs:
           tagName: v__VERSION__
           releaseName: 'Capycoins v__VERSION__'
           releaseBody: 'Download the Capycoins installer for your operating system below.'
-          releaseDraft: true
+          releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
