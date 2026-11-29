@@ -1,7 +1,6 @@
-# Tauri + Vanilla
+# Capycoins App
 
-This template should help get you started developing with Tauri in vanilla HTML, CSS and Javascript.
+## Play tiny games.
+## Earn capycoins.
 
-## Recommended IDE Setup
-
-- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+A cozy little arcade where every game puts a few more coins in your pocket. Hop in, the water’s warm.
