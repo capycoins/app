@@ -71,6 +71,7 @@ jobs:
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         with:
           tagName: v__VERSION__
           releaseName: 'Capycoins v__VERSION__'
@@ -99,5 +100,6 @@ jobs:
             If you find any issues please report them here in GitHub! Or, contact me in Discord (username is `imperialcapybara`). Make sure to tell me that you are reporting an issue in the text of the DM request.
           releaseDraft: false
           prerelease: false
+          includeUpdaterJson: true
           args: ${{ matrix.args }}
 
